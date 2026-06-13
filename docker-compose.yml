@@ -1,5 +1,5 @@
 services:
-  fastapi:
+  api:
     build: .
     container_name: cert_extract_ai_api
     ports:

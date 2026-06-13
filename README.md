@@ -1,24 +1,23 @@
 # CertExtractAI
 
-Production-ready FastAPI microservice that converts certificate PDFs and images into structured JSON with Tesseract OCR and a local Ollama model.
+Production-ready Node.js microservice that converts certificate PDFs and images into structured JSON with Tesseract OCR and a local Ollama model.
 
 ## Features
 
 - Upload PDF, PNG, JPG, or JPEG certificates
-- Direct PDF text extraction with PyMuPDF
-- OCR fallback for scanned PDFs via `pdf2image` and Tesseract
+- Direct PDF text extraction with `pdf-parse`
+- OCR fallback for scanned PDFs via Poppler and Tesseract
 - Local Ollama extraction using `llama3.1:8b` by default
 - Custom schema extraction
 - SQLite extraction history
-- Swagger docs at `/docs` and ReDoc at `/redoc`
-- Docker Compose support for FastAPI, Ollama, and SQLite volume
+- Docker Compose support for the Node.js API, Ollama, and SQLite volume
 
 ## Requirements
 
-- Python 3.12
+- Node.js 20+
 - Tesseract OCR
 - Ollama
-- Poppler, required by `pdf2image` for scanned PDF conversion
+- Poppler, required for scanned PDF conversion
 
 ## Install Tesseract
 
@@ -49,16 +48,14 @@ ollama pull llama3.1:8b
 
 ```bash
 cp .env.example .env
-python3.12 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-uvicorn app.main:app --reload
+npm install
+npm run dev
 ```
 
-Swagger:
+API:
 
 ```text
-http://localhost:8000/docs
+http://localhost:8000/api/v1/health
 ```
 
 ## Docker
@@ -67,7 +64,7 @@ http://localhost:8000/docs
 docker compose up --build
 ```
 
-The Ollama container is started automatically. Pull the model into the container once:
+The API and Ollama containers are started automatically. Pull the model into the Ollama container once:
 
 ```bash
 docker exec -it cert_extract_ai_ollama ollama pull llama3.1:8b
@@ -145,7 +142,5 @@ Missing values are returned as `null`.
 ## Tests
 
 ```bash
-pytest
+npm test
 ```
-
-The tests use dependency overrides and mocks for OCR/Ollama so they do not require a running Ollama server or Tesseract binary.
