@@ -6,7 +6,7 @@ services:
       - "8000:8000"
     environment:
       OLLAMA_HOST: http://ollama:11434
-      OLLAMA_MODEL: llama3.1:8b
+      OLLAMA_MODEL: gemma3:270m
       DATABASE_URL: sqlite:////app/data/certificates.db
       MAX_UPLOAD_SIZE_MB: 20
     volumes:

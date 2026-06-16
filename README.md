@@ -1,104 +1,226 @@
 # CertExtractAI
 
-Production-ready Node.js microservice that converts certificate PDFs and images into structured JSON with Tesseract OCR and a local Ollama model.
+CertExtractAI is a Node.js API that reads certificate PDFs/images and returns structured JSON.
 
-## Features
+You can upload a certificate from Swagger UI in the browser, click `Execute`, and see the extracted JSON response.
 
-- Upload PDF, PNG, JPG, or JPEG certificates
-- Direct PDF text extraction with `pdf-parse`
-- OCR fallback for scanned PDFs via Poppler and Tesseract
-- Local Ollama extraction using `llama3.1:8b` by default
-- Custom schema extraction
-- SQLite extraction history
-- Docker Compose support for the Node.js API, Ollama, and SQLite volume
+## What This Project Does
+
+- Accepts PDF, PNG, JPG, and JPEG certificates
+- Extracts text from normal PDFs
+- Uses OCR for scanned PDFs/images
+- Uses Ollama with `gemma3:270m` to convert certificate text into JSON
+- Stores extraction history in SQLite
+- Provides Swagger UI for easy browser testing
 
 ## Requirements
 
-- Node.js 20+
+You can run this project in two ways:
+
+- Local setup: install Node.js, Tesseract, Poppler, and Ollama on your machine
+- Docker setup: install Docker Desktop and run everything in containers
+
+For beginners, Docker is usually easier. For development, local setup is also fine.
+
+## Option 1: Local Setup
+
+### Required Software
+
+Install these first:
+
+- Node.js 20 or newer
+- Git
 - Tesseract OCR
+- Poppler
 - Ollama
-- Poppler, required for scanned PDF conversion
 
-## Install Tesseract
+### macOS Setup
 
-Mac:
+Install Homebrew if you do not already have it:
+
+```bash
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+```
+
+Install Tesseract and Poppler:
 
 ```bash
 brew install tesseract poppler
 ```
 
-Ubuntu:
+Install Ollama from:
 
-```bash
-sudo apt update
-sudo apt install tesseract-ocr poppler-utils
+```text
+https://ollama.com/download
 ```
 
-## Install Ollama
-
-Install Ollama from https://ollama.com/download.
-
-Pull the default model:
+Pull the required model:
 
 ```bash
-ollama pull llama3.1:8b
+ollama pull gemma3:270m
 ```
 
-## Local Setup
+### Windows Setup
+
+Install these:
+
+- Node.js 20 or newer from `https://nodejs.org`
+- Git from `https://git-scm.com`
+- Ollama from `https://ollama.com/download`
+- Tesseract OCR
+- Poppler
+
+For Tesseract and Poppler, make sure both are added to your Windows `PATH`.
+
+If you use Chocolatey, you can install them with:
+
+```powershell
+choco install tesseract poppler
+```
+
+After installing Ollama, open PowerShell and pull the model:
+
+```powershell
+ollama pull gemma3:270m
+```
+
+Check that these commands work:
+
+```powershell
+node --version
+npm --version
+tesseract --version
+pdftoppm -v
+ollama list
+```
+
+## Run The Project Locally
+
+Clone the project:
+
+```bash
+git clone <your-github-repo-url>
+cd "OCR TO JSON"
+```
+
+Create your `.env` file:
+
+macOS/Linux:
 
 ```bash
 cp .env.example .env
+```
+
+Windows PowerShell:
+
+```powershell
+copy .env.example .env
+```
+
+Install Node dependencies:
+
+```bash
 npm install
+```
+
+Start the server:
+
+```bash
 npm run dev
 ```
 
-API:
+If everything is working, you should see:
 
 ```text
-http://localhost:8000/api/v1/health
+CertExtractAI Node backend listening on http://localhost:8000
 ```
 
-## Docker
+## Open Swagger UI
+
+Open this URL in your browser:
+
+```text
+http://localhost:8000/api-docs
+```
+
+To test certificate JSON extraction:
+
+1. Expand `POST /certificate/extract`
+2. Click `Try it out`
+3. Choose your certificate PDF/image in the `file` field
+4. Click `Execute`
+5. Check the JSON response below
+
+For OCR text only, use:
+
+```text
+POST /certificate/ocr
+```
+
+## Option 2: Docker Setup
+
+Install Docker Desktop first:
+
+```text
+https://www.docker.com/products/docker-desktop/
+```
+
+Start the containers:
 
 ```bash
 docker compose up --build
 ```
 
-The API and Ollama containers are started automatically. Pull the model into the Ollama container once:
+In another terminal, pull the model inside the Ollama container:
 
 ```bash
-docker exec -it cert_extract_ai_ollama ollama pull llama3.1:8b
+docker exec -it cert_extract_ai_ollama ollama pull gemma3:270m
 ```
 
-## Environment Variables
+Then open:
 
-```env
-OLLAMA_HOST=http://localhost:11434
-OLLAMA_MODEL=llama3.1:8b
-DATABASE_URL=sqlite:///certificates.db
-MAX_UPLOAD_SIZE_MB=20
-OCR_TIMEOUT_SECONDS=30
-LLM_TIMEOUT_SECONDS=60
+```text
+http://localhost:8000/api-docs
 ```
 
-## API
+## API URLs
 
-Health:
+Health check:
+
+```text
+http://localhost:8000/api/v1/health
+```
+
+Swagger UI:
+
+```text
+http://localhost:8000/api-docs
+```
+
+OpenAPI JSON:
+
+```text
+http://localhost:8000/api-docs/openapi.json
+```
+
+## Test With Curl
+
+macOS/Linux:
 
 ```bash
-curl http://localhost:8000/api/v1/health
+curl -F "file=@/full/path/to/certificate.pdf" http://localhost:8000/api/v1/certificate/extract
+```
+
+Windows PowerShell:
+
+```powershell
+curl.exe -F "file=@C:\full\path\to\certificate.pdf" http://localhost:8000/api/v1/certificate/extract
 ```
 
 OCR only:
 
 ```bash
-curl -F "file=@certificate.png" http://localhost:8000/api/v1/certificate/ocr
-```
-
-Certificate extraction:
-
-```bash
-curl -F "file=@certificate.pdf" http://localhost:8000/api/v1/certificate/extract
+curl -F "file=@certificate.pdf" http://localhost:8000/api/v1/certificate/ocr
 ```
 
 Custom schema extraction:
@@ -117,7 +239,20 @@ curl http://localhost:8000/api/v1/extractions
 curl http://localhost:8000/api/v1/extractions/1
 ```
 
-## Response Schema
+## Environment Variables
+
+The default `.env.example` is:
+
+```env
+OLLAMA_HOST=http://localhost:11434
+OLLAMA_MODEL=gemma3:270m
+DATABASE_URL=sqlite:///certificates.db
+MAX_UPLOAD_SIZE_MB=20
+OCR_TIMEOUT_SECONDS=30
+LLM_TIMEOUT_SECONDS=60
+```
+
+## Response Example
 
 Missing values are returned as `null`.
 
@@ -125,22 +260,79 @@ Missing values are returned as `null`.
 {
   "success": true,
   "data": {
-    "certificateId": null,
-    "organizationName": null,
-    "certificateTitle": null,
-    "recipientName": null,
-    "courseName": null,
-    "achievementDescription": null,
-    "completionDate": null,
-    "issuerName": null,
-    "issuerDesignation": null,
+    "certificateId": "5005D63D-29C8-446C-A521-FE9509D71B5B",
+    "organizationName": "NATIONAL INSTITUTE OF TECHNOLOGY BOTTLEPUR",
+    "certificateTitle": "CERTIFICATE OF MONDAY",
+    "recipientName": "Vinay Kumar",
+    "courseName": "COURSE NAME",
+    "achievementDescription": "outstanding dedication and successful completion of the prestigious program",
+    "completionDate": "April 6, 2026",
+    "issuerName": "Sapna Bisht",
+    "issuerDesignation": "Professor Dean",
     "verificationUrl": null
   }
 }
 ```
 
-## Tests
+## Run Tests
 
 ```bash
 npm test
+```
+
+## Common Problems
+
+### Swagger page opens but looks blank
+
+Swagger UI loads its frontend files from `unpkg.com`. Make sure your internet connection is working.
+
+### `/certificate/extract` returns an Ollama error
+
+Check that Ollama is running and the model is installed:
+
+```bash
+ollama list
+ollama pull gemma3:270m
+```
+
+Then restart the Node server:
+
+```bash
+npm run dev
+```
+
+### OCR does not work
+
+Check that Tesseract and Poppler are installed:
+
+macOS/Linux:
+
+```bash
+tesseract --version
+pdftoppm -v
+```
+
+Windows PowerShell:
+
+```powershell
+tesseract --version
+pdftoppm -v
+```
+
+If Windows says the command is not recognized, add Tesseract and Poppler to your `PATH`, then reopen PowerShell.
+
+### Port 8000 is already in use
+
+Stop the other server using port `8000`, or run this app on another port:
+
+macOS/Linux:
+
+```bash
+PORT=8001 npm run dev
+```
+
+Windows PowerShell:
+
+```powershell
+$env:PORT=8001; npm run dev
 ```

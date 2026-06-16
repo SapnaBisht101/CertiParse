@@ -3,6 +3,7 @@ import express from "express";
 
 import { CertExtractError } from "./errors.js";
 import { certificateRouter } from "./routes/certificate.js";
+import { docsRouter } from "./routes/docs.js";
 import { healthRouter } from "./routes/health.js";
 
 export const createApp = () => {
@@ -16,6 +17,7 @@ export const createApp = () => {
       name: "CertExtractAI",
       status: "UP",
       health: "/api/v1/health",
+      docs: "/api-docs",
       endpoints: {
         ocr: "/api/v1/certificate/ocr",
         extract: "/api/v1/certificate/extract",
@@ -25,6 +27,7 @@ export const createApp = () => {
     });
   });
 
+  app.use(docsRouter);
   app.use("/api/v1", healthRouter);
   app.use("/api/v1", certificateRouter);
 
