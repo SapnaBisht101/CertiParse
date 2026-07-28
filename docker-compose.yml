@@ -5,25 +5,13 @@ services:
     ports:
       - "8000:8000"
     environment:
-      OLLAMA_HOST: http://ollama:11434
-      OLLAMA_MODEL: gemma3:270m
+      GEMINI_API_KEY: ${GEMINI_API_KEY}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
       DATABASE_URL: sqlite:////app/data/certificates.db
       MAX_UPLOAD_SIZE_MB: 20
     volumes:
       - sqlite_data:/app/data
       - ./uploads:/app/uploads
       - ./temp:/app/temp
-    depends_on:
-      - ollama
-
-  ollama:
-    image: ollama/ollama:latest
-    container_name: cert_extract_ai_ollama
-    ports:
-      - "11434:11434"
-    volumes:
-      - ollama_data:/root/.ollama
-
 volumes:
   sqlite_data:
-  ollama_data:

@@ -9,7 +9,7 @@ You can upload a certificate from Swagger UI in the browser, click `Execute`, an
 - Accepts PDF, PNG, JPG, and JPEG certificates
 - Extracts text from normal PDFs
 - Uses OCR for scanned PDFs/images
-- Uses Ollama with `gemma3:270m` to convert certificate text into JSON
+- Uses Gemini API structured output to convert certificate text into JSON
 - Stores extraction history in SQLite
 - Provides Swagger UI for easy browser testing
 
@@ -17,7 +17,7 @@ You can upload a certificate from Swagger UI in the browser, click `Execute`, an
 
 You can run this project in two ways:
 
-- Local setup: install Node.js, Tesseract, Poppler, and Ollama on your machine
+- Local setup: install Node.js, Tesseract, and Poppler on your machine, then create a Gemini API key
 - Docker setup: install Docker Desktop and run everything in containers
 
 For beginners, Docker is usually easier. For development, local setup is also fine.
@@ -32,7 +32,7 @@ Install these first:
 - Git
 - Tesseract OCR
 - Poppler
-- Ollama
+- A Gemini API key
 
 ### macOS Setup
 
@@ -48,17 +48,7 @@ Install Tesseract and Poppler:
 brew install tesseract poppler
 ```
 
-Install Ollama from:
-
-```text
-https://ollama.com/download
-```
-
-Pull the required model:
-
-```bash
-ollama pull gemma3:270m
-```
+Create a Gemini API key in Google AI Studio, restrict it to the Gemini API, and add it to `.env` as `GEMINI_API_KEY`. Do not commit or expose this key.
 
 ### Windows Setup
 
@@ -66,7 +56,7 @@ Install these:
 
 - Node.js 20 or newer from `https://nodejs.org`
 - Git from `https://git-scm.com`
-- Ollama from `https://ollama.com/download`
+- A Gemini API key from Google AI Studio
 - Tesseract OCR
 - Poppler
 
@@ -78,12 +68,6 @@ If you use Chocolatey, you can install them with:
 choco install tesseract poppler
 ```
 
-After installing Ollama, open PowerShell and pull the model:
-
-```powershell
-ollama pull gemma3:270m
-```
-
 Check that these commands work:
 
 ```powershell
@@ -91,7 +75,6 @@ node --version
 npm --version
 tesseract --version
 pdftoppm -v
-ollama list
 ```
 
 ## Run The Project Locally
@@ -116,6 +99,8 @@ Windows PowerShell:
 ```powershell
 copy .env.example .env
 ```
+
+Set `GEMINI_API_KEY` in `.env` to a newly created, restricted Gemini key. The default model is `gemini-3.5-flash-lite`; set `GEMINI_MODEL=gemini-3.6-flash` if you need higher extraction quality.
 
 Install Node dependencies:
 
@@ -169,12 +154,6 @@ Start the containers:
 
 ```bash
 docker compose up --build
-```
-
-In another terminal, pull the model inside the Ollama container:
-
-```bash
-docker exec -it cert_extract_ai_ollama ollama pull gemma3:270m
 ```
 
 Then open:
@@ -244,8 +223,8 @@ curl http://localhost:8000/api/v1/extractions/1
 The default `.env.example` is:
 
 ```env
-OLLAMA_HOST=http://localhost:11434
-OLLAMA_MODEL=gemma3:270m
+GEMINI_API_KEY=
+GEMINI_MODEL=gemini-3.5-flash-lite
 DATABASE_URL=sqlite:///certificates.db
 MAX_UPLOAD_SIZE_MB=20
 OCR_TIMEOUT_SECONDS=30
@@ -286,16 +265,9 @@ npm test
 
 Swagger UI loads its frontend files from `unpkg.com`. Make sure your internet connection is working.
 
-### `/certificate/extract` returns an Ollama error
+### `/certificate/extract` returns a Gemini error
 
-Check that Ollama is running and the model is installed:
-
-```bash
-ollama list
-ollama pull gemma3:270m
-```
-
-Then restart the Node server:
+Confirm `GEMINI_API_KEY` is set to a current, restricted Gemini API key, that the selected `GEMINI_MODEL` is available to the key's project, and that the server was restarted after updating `.env`:
 
 ```bash
 npm run dev

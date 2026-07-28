@@ -4,7 +4,7 @@ import { maxUploadSizeBytes } from "../config.js";
 import { EmptyFileError, FileTooLargeError, UnsupportedFileTypeError } from "../errors.js";
 import { ExtractionRepository } from "../repositories/extractionRepository.js";
 import { OCRService } from "./ocrService.js";
-import { OllamaService } from "./ollamaService.js";
+import { GeminiService } from "./geminiService.js";
 
 const SUPPORTED_EXTENSIONS = new Set([".pdf", ".png", ".jpg", ".jpeg"]);
 const IMAGE_EXTENSIONS = new Set([".png", ".jpg", ".jpeg"]);
@@ -13,11 +13,11 @@ export class ExtractionService {
   constructor({
     repository = new ExtractionRepository(),
     ocrService = new OCRService(),
-    ollamaService = new OllamaService()
+    geminiService = new GeminiService()
   } = {}) {
     this.repository = repository;
     this.ocrService = ocrService;
-    this.ollamaService = ollamaService;
+    this.geminiService = geminiService;
   }
 
   async extractOcr(file) {
@@ -28,12 +28,12 @@ export class ExtractionService {
   async extractCertificate(file) {
     const { filename, buffer, extension } = this.readValidatedUpload(file);
     const ocrText = await this.extractText(filename, buffer, extension);
-    const extractedJson = await this.ollamaService.extractCertificateJson(ocrText);
+    const extractedJson = await this.geminiService.extractCertificateJson(ocrText);
     await this.repository.create({
       filename,
       ocrText,
       extractedJson,
-      modelUsed: this.ollamaService.model
+      modelUsed: this.geminiService.model
     });
     return extractedJson;
   }
@@ -42,12 +42,12 @@ export class ExtractionService {
     const schema = this.parseSchema(schemaJson);
     const { filename, buffer, extension } = this.readValidatedUpload(file);
     const ocrText = await this.extractText(filename, buffer, extension);
-    const extractedJson = await this.ollamaService.extractDynamicJson(ocrText, schema);
+    const extractedJson = await this.geminiService.extractDynamicJson(ocrText, schema);
     await this.repository.create({
       filename,
       ocrText,
       extractedJson,
-      modelUsed: this.ollamaService.model
+      modelUsed: this.geminiService.model
     });
     return extractedJson;
   }
@@ -97,4 +97,3 @@ export class ExtractionService {
     return parsed;
   }
 }
-

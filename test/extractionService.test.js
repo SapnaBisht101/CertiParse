@@ -3,7 +3,7 @@ import test from "node:test";
 
 import { EmptyFileError, UnsupportedFileTypeError } from "../src/errors.js";
 import { ExtractionService } from "../src/services/extractionService.js";
-import { CERTIFICATE_SCHEMA } from "../src/services/ollamaService.js";
+import { CERTIFICATE_SCHEMA } from "../src/services/geminiService.js";
 
 const upload = (originalname, buffer = Buffer.from("file-content")) => ({ originalname, buffer });
 
@@ -26,7 +26,7 @@ const fakeOcrService = {
   }
 };
 
-const fakeOllamaService = {
+const fakeGeminiService = {
   model: "fake-model",
   async extractCertificateJson() {
     return Object.fromEntries(Object.keys(CERTIFICATE_SCHEMA).map((key) => [key, null]));
@@ -40,7 +40,7 @@ test("rejects unsupported file types", async () => {
   const service = new ExtractionService({
     repository: new FakeRepository(),
     ocrService: fakeOcrService,
-    ollamaService: fakeOllamaService
+    geminiService: fakeGeminiService
   });
 
   await assert.rejects(() => service.extractOcr(upload("notes.txt")), UnsupportedFileTypeError);
@@ -50,7 +50,7 @@ test("rejects empty files", async () => {
   const service = new ExtractionService({
     repository: new FakeRepository(),
     ocrService: fakeOcrService,
-    ollamaService: fakeOllamaService
+    geminiService: fakeGeminiService
   });
 
   await assert.rejects(() => service.extractOcr(upload("certificate.png", Buffer.alloc(0))), EmptyFileError);
@@ -61,7 +61,7 @@ test("extracts certificate data and persists history", async () => {
   const service = new ExtractionService({
     repository,
     ocrService: fakeOcrService,
-    ollamaService: fakeOllamaService
+    geminiService: fakeGeminiService
   });
 
   const result = await service.extractCertificate(upload("certificate.pdf"));
@@ -76,7 +76,7 @@ test("extracts custom schema data", async () => {
   const service = new ExtractionService({
     repository: new FakeRepository(),
     ocrService: fakeOcrService,
-    ollamaService: fakeOllamaService
+    geminiService: fakeGeminiService
   });
 
   const result = await service.extractSchema(upload("college.pdf"), '{"name":"","college":"","cgpa":""}');

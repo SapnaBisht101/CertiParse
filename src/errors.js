@@ -37,15 +37,38 @@ export class OcrFailureError extends CertExtractError {
   }
 }
 
-export class OllamaUnavailableError extends CertExtractError {
+export class GeminiConfigurationError extends CertExtractError {
   constructor() {
-    super(503, "Ollama service is unavailable.");
+    super(500, "Gemini API is not configured. Set GEMINI_API_KEY on the server.");
+  }
+}
+
+export class GeminiUnavailableError extends CertExtractError {
+  constructor() {
+    super(503, "Gemini API is unavailable. Please try again later.");
+  }
+}
+
+export class GeminiAuthenticationError extends CertExtractError {
+  constructor() {
+    super(502, "Gemini rejected the configured API key.");
+  }
+}
+
+export class GeminiProjectAccessError extends CertExtractError {
+  constructor() {
+    super(403, "Gemini denied access to the Google Cloud project associated with this API key.");
+  }
+}
+
+export class GeminiRateLimitError extends CertExtractError {
+  constructor() {
+    super(429, "Gemini API quota or rate limit exceeded. Please try again later.");
   }
 }
 
 export class InvalidModelResponseError extends CertExtractError {
   constructor() {
-    super(502, "Ollama returned an invalid JSON response.");
+    super(502, "Gemini returned an invalid JSON response.");
   }
 }
-
